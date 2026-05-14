@@ -1,0 +1,15 @@
+/build/
+
+/data/*.csv
+
+/izvestaj.txt
+*.log
+
+__pycache__/
+*.pyc
+.venv/
+env/
+
+.vscode/
+.idea/
+*.user
