@@ -79,6 +79,46 @@ loader::loader(
 
         throw std::runtime_error("Failed to mmap file");
     }
+
+    const StockDay* stock_data = data();
+
+    size_t stock_count = count();
+
+    if (stock_count == 0)
+    {
+        throw std::runtime_error("Empty binary file");
+    }
+
+    size_t block_start = 0;
+
+    uint16_t current_ticker =
+        stock_data[0].ticker_id;
+
+    for (size_t i = 1; i < stock_count; ++i)
+    {
+        uint16_t ticker =
+            stock_data[i].ticker_id;
+
+        if (ticker != current_ticker)
+        {
+            stock_blocks[current_ticker] =
+            {
+                .data = &stock_data[block_start],
+                .count = i - block_start
+            };
+
+            block_start = i;
+
+            current_ticker = ticker;
+        }
+    }
+
+    // last block
+    stock_blocks[current_ticker] =
+    {
+        .data = &stock_data[block_start],
+        .count = stock_count - block_start
+    };
 }
 
 loader::~loader()
@@ -92,14 +132,4 @@ loader::~loader()
     {
         close(fd);
     }
-}
-
-const StockDay* loader::data() const
-{
-    return static_cast<const StockDay*>(mapped_data);
-}
-
-size_t loader::count() const
-{
-    return file_size / sizeof(StockDay);
 }

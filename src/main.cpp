@@ -23,9 +23,19 @@ int main(int argc, char* argv[])
 
     std::cout << "number of loaded rows: " << l.count() << std::endl;
 
-    const StockDay* temp = l.data();
-    for (int i = 0; i < 20; i++) 
-    {
-        std::cout << temp[i].ticker_id << " " << temp[i].volume << std::endl;
-    }
+    // const StockDay* temp = l.data();
+    // for (int i = 0; i < 20; i++) 
+    // {
+    //     std::cout << temp[i].ticker_id << " " << temp[i].volume << std::endl;
+    // }
+
+    const StockBlock temp = l.get_stock_blocks().at(0);
+    std::string ticker = l.get_tickers().at(temp.data->ticker_id);
+
+    std::cout << "Ticker name: " << ticker << std::endl
+              << "Number of rows: " << temp.count << "\n"
+              << "First date: " << temp.data[0].date << "\n"
+              << "Last date: " << temp.data[temp.count - 1].date << "\n"
+              << "First close: " << temp.data[0].close << "\n"
+              << "Last close: " << temp.data[temp.count].close << std::endl;
 }
