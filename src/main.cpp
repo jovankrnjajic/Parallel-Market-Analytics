@@ -1,10 +1,8 @@
 #include "loader.hpp"
-//#include "analytics.hpp"
-//#include "pipeline.hpp"
+#include "analytics.hpp"
+#include "pipeline.hpp"
 #include <iostream>
-#include <filesystem>
-
-namespace fs = std::filesystem;
+#include <iomanip>
 
 int main(int argc, char* argv[])
 {
@@ -32,10 +30,27 @@ int main(int argc, char* argv[])
     const StockBlock temp = l.get_stock_blocks().at(0);
     std::string ticker = l.get_tickers().at(temp.data->ticker_id);
 
-    std::cout << "Ticker name: " << ticker << std::endl
-              << "Number of rows: " << temp.count << "\n"
-              << "First date: " << temp.data[0].date << "\n"
-              << "Last date: " << temp.data[temp.count - 1].date << "\n"
-              << "First close: " << temp.data[0].close << "\n"
-              << "Last close: " << temp.data[temp.count].close << std::endl;
+    // std::cout << "Ticker name: " << ticker << "\n"
+    //           << "Number of rows: " << temp.count << "\n"
+    //           << "First date: " << temp.data[0].date << "\n"
+    //           << "Last date: " << temp.data[temp.count - 1].date << "\n"
+    //           << "First close: " << temp.data[0].close << "\n"
+    //           << "Last close: " << temp.data[temp.count].close << std::endl;
+
+    analytics a;
+    Metrics m = a.compute_metrics(temp);
+
+    std::cout << std::fixed << std::setprecision(4)
+              << "Ticker name: " << ticker
+              << "\nATH: $" << m.all_time_high << " on " << m.ath_date
+              << "\nATL: $" << m.all_time_low << " on " << m.atl_date
+              << "\nMDV: " << m.max_daily_volatility << "% on " << m.mdv_date
+              << "\nLongest bull run: " << m.longest_bull_run << " days"
+              << "\nTotal shares vol: " << m.total_shares_volume
+              << "\nTotal dollar vol: " << m.total_dollar_volume
+              << "\nVWAP: " << m.vwap
+              << "\nSMA: " << m.simple_moving_avg
+              << "\nAvg daily vol: " << m.avg_daily_volume << std::endl;
+
+    a.save_metrics_to_file(m, "results.txt", ticker);
 }

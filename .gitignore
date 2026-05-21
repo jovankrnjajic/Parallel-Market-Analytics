@@ -2,7 +2,7 @@
 
 /data/*.csv
 
-/izvestaj.txt
+/results.txt
 *.log
 
 __pycache__/
