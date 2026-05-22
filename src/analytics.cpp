@@ -83,26 +83,6 @@ Metrics analytics::compute_metrics(const StockBlock &block)
     return met;
 }
 
-std::string analytics::date_to_str(uint32_t date_int)
-{
-    if (date_int == 0) return "N/A";
-
-    uint32_t year = date_int / 10000;
-    uint32_t month = (date_int % 10000) / 100;
-    uint32_t day = date_int % 100;
-
-    // format YYYY-MM-DD
-    std::string date_str = std::to_string(year) + "-";
-    
-    if (month < 10) date_str += "0";
-    date_str += std::to_string(month) + "-";
-    
-    if (day < 10) date_str += "0";
-    date_str += std::to_string(day);
-
-    return date_str;
-}
-
 void analytics::save_all_metrics_to_file(std::vector<Metrics>& metrics_vec, const std::string &filename)
 {
     std::ofstream out(filename);

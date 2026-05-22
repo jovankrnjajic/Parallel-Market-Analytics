@@ -31,8 +31,6 @@ struct Metrics
 
 class analytics
 {
-private:
-    std::string date_to_str(uint32_t date_int);
 public:
     analytics(/* args */);
     ~analytics();
