@@ -19,6 +19,8 @@ Metrics analytics::compute_metrics(const StockBlock &block)
     const StockDay* days = block.data;
     size_t num_days = block.count;
 
+    met.ticker_id = days[0].ticker_id;
+
     double sum_close = 0.0;
     float last_day_close = 0.0f;
     uint16_t bull_cnt = 0;
@@ -77,7 +79,7 @@ Metrics analytics::compute_metrics(const StockBlock &block)
         met.simple_moving_avg = sum_close / num_days;
         met.avg_daily_volume = met.total_shares_volume / num_days;
     }
-    
+
     return met;
 }
 
@@ -101,28 +103,58 @@ std::string analytics::date_to_str(uint32_t date_int)
     return date_str;
 }
 
-bool analytics::save_metrics_to_file(const Metrics &met, const std::string &filename, const std::string &ticker)
+void analytics::save_all_metrics_to_file(std::vector<Metrics>& metrics_vec, const std::string &filename)
 {
     std::ofstream out(filename);
     if (!out.is_open()) 
     {
+        return;
+    }
+
+    for (const Metrics& met : metrics_vec)
+    {
+        out << met.ticker_id << " ";
+        out << met.all_time_high << " " << met.ath_date << " ";
+        out << met.all_time_low << " " << met.atl_date << " ";
+        out << met.max_daily_volatility << " " << met.mdv_date << " ";
+        out << met.longest_bull_run << " ";
+        out << met.total_shares_volume << " ";
+        out << met.total_dollar_volume << " ";
+        out << met.vwap << " ";
+        out << met.simple_moving_avg << " ";
+        out << met.avg_daily_volume << std::endl;
+    }
+
+    out.close();
+}
+
+bool analytics::load_all_metrics_from_file(const std::string &filename, std::vector<Metrics>& metrics_vec)
+{
+    std::ifstream file(filename);
+    if (!file.is_open())
+    {
         return false;
     }
 
-    out << std::fixed << std::setprecision(4);
+    std::string line;
+    while (getline(file, line))
+    {
+        if (!line.empty())
+        {
+            std::istringstream ss(line);
 
-    out << ticker << " ";
-    out << met.all_time_high << " " << date_to_str(met.ath_date) << " ";
-    out << met.all_time_low << " " << date_to_str(met.atl_date) << " ";
-    out << met.max_daily_volatility << " " << date_to_str(met.mdv_date) << " ";
-    out << met.longest_bull_run << " ";
-    out << met.total_shares_volume << " ";
-    out << met.total_dollar_volume << " ";
-    out << met.vwap << " ";
-    out << met.simple_moving_avg << " ";
-    out << met.avg_daily_volume << std::endl;
+            Metrics m;
+            
+            ss >> m.ticker_id >> m.all_time_high >> m.ath_date
+               >> m.all_time_low >> m.atl_date >> m.max_daily_volatility
+               >> m.mdv_date >> m.longest_bull_run >> m.total_shares_volume
+               >> m.total_dollar_volume >> m.vwap
+               >> m.simple_moving_avg >> m.avg_daily_volume;
 
-    out.close();
+            metrics_vec.emplace_back(m);
+        }
+        
+    }
+    
     return true;
 }
-

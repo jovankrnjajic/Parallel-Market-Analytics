@@ -39,10 +39,11 @@ private:
     std::unordered_map<uint16_t, StockBlock> stock_blocks;
 public:
     loader(
-        const std::string& binary_path,
         const std::string& metadata_path
     );
     ~loader();
+
+    void load_data(const std::string& binary_path);
 
     inline const StockDay* data() const
     {
@@ -54,7 +55,6 @@ public:
         return file_size / sizeof(StockDay);
     }
 
-    // test func
     inline const std::unordered_map<uint16_t, StockBlock>&
     get_stock_blocks() const
     {

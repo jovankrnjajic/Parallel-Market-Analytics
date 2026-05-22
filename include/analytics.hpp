@@ -3,9 +3,12 @@
 #include "loader.hpp"
 #include <cstdint>
 #include <limits>
+#include <vector>
 
 struct Metrics
 {
+    uint16_t ticker_id;
+
     uint32_t ath_date = 0;
     float all_time_high = 
         std::numeric_limits<float>::lowest();
@@ -35,5 +38,6 @@ public:
     ~analytics();
 
     Metrics compute_metrics(const StockBlock& block);
-    bool save_metrics_to_file(const Metrics& met, const std::string& filename, const std::string& ticker);
+    void save_all_metrics_to_file(std::vector<Metrics>& metrics_vec, const std::string& filename);
+    bool load_all_metrics_from_file(const std::string& filename, std::vector<Metrics>& metrics_vec);
 };

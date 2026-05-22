@@ -11,7 +11,6 @@
 #include <stdexcept>
 
 loader::loader(
-    const std::string& binary_path,
     const std::string& metadata_path
 )
 {
@@ -44,7 +43,10 @@ loader::loader(
     }
 
     metadata_file.close();
+}
 
+void loader::load_data(const std::string& binary_path)
+{  
     // open binary file
     fd = open(binary_path.c_str(), O_RDONLY);
 
