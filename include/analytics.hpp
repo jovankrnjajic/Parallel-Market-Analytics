@@ -1,41 +1,28 @@
 #pragma once
 
-#include "loader.hpp"
-#include <cstdint>
-#include <limits>
-#include <vector>
+#include "structs.hpp"
+#include <unordered_map>
+#include <string>
 
-struct Metrics
-{
-    uint16_t ticker_id;
-
-    uint32_t ath_date = 0;
-    float all_time_high = 
-        std::numeric_limits<float>::lowest();
-    
-    uint32_t atl_date = 0;
-    float all_time_low = 
-        std::numeric_limits<float>::max();
-
-    uint32_t mdv_date = 0;
-    float max_daily_volatility = 0.0f;
-    uint16_t longest_bull_run = 0;
-
-    uint64_t total_shares_volume = 0;
-    double total_dollar_volume = 0.0;
-    float vwap = 0.0f;
-
-    float avg_daily_volume = 0.0f;
-    float simple_moving_avg = 0.0f;
-};
+Metrics compute_metrics(const StockBlock& block);
 
 class analytics
 {
+private:
+    const std::string filename;
+    std::unordered_map<uint16_t, Metrics> analytics_results;
 public:
-    analytics(/* args */);
-    ~analytics();
+    analytics(const std::string filename, size_t count);
+    
+    void save_all_metrics_to_file();
+    bool load_all_metrics_from_file();
 
-    Metrics compute_metrics(const StockBlock& block);
-    void save_all_metrics_to_file(std::vector<Metrics>& metrics_vec, const std::string& filename);
-    bool load_all_metrics_from_file(const std::string& filename, std::vector<Metrics>& metrics_vec);
+    inline const std::unordered_map<uint16_t, Metrics>& 
+    get_results() const {
+        return analytics_results;
+    }
+
+    void add_result(const Metrics& met) {
+        analytics_results[met.ticker_id] = met;
+    }
 };

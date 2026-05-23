@@ -1,18 +1,14 @@
 #include "analytics.hpp"
-
 #include <algorithm>
 #include <fstream>
 #include <iomanip>
 
-analytics::analytics(/* args */)
+analytics::analytics(const std::string filename, size_t count) : filename(filename) 
 {
+    analytics_results.reserve(count);
 }
 
-analytics::~analytics()
-{
-}
-
-Metrics analytics::compute_metrics(const StockBlock &block)
+Metrics compute_metrics(const StockBlock &block)
 {
     Metrics met;
 
@@ -83,7 +79,7 @@ Metrics analytics::compute_metrics(const StockBlock &block)
     return met;
 }
 
-void analytics::save_all_metrics_to_file(std::vector<Metrics>& metrics_vec, const std::string &filename)
+void analytics::save_all_metrics_to_file()
 {
     std::ofstream out(filename);
     if (!out.is_open()) 
@@ -91,9 +87,11 @@ void analytics::save_all_metrics_to_file(std::vector<Metrics>& metrics_vec, cons
         return;
     }
 
-    for (const Metrics& met : metrics_vec)
+    for (auto& a : analytics_results)
     {
-        out << met.ticker_id << " ";
+        Metrics& met = a.second;
+
+        out << a.first << " ";
         out << met.all_time_high << " " << met.ath_date << " ";
         out << met.all_time_low << " " << met.atl_date << " ";
         out << met.max_daily_volatility << " " << met.mdv_date << " ";
@@ -108,7 +106,7 @@ void analytics::save_all_metrics_to_file(std::vector<Metrics>& metrics_vec, cons
     out.close();
 }
 
-bool analytics::load_all_metrics_from_file(const std::string &filename, std::vector<Metrics>& metrics_vec)
+bool analytics::load_all_metrics_from_file()
 {
     std::ifstream file(filename);
     if (!file.is_open())
@@ -131,7 +129,7 @@ bool analytics::load_all_metrics_from_file(const std::string &filename, std::vec
                >> m.total_dollar_volume >> m.vwap
                >> m.simple_moving_avg >> m.avg_daily_volume;
 
-            metrics_vec.emplace_back(m);
+            analytics_results[m.ticker_id] = m;
         }
         
     }

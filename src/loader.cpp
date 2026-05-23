@@ -96,6 +96,8 @@ void loader::load_data(const std::string& binary_path)
     uint16_t current_ticker =
         stock_data[0].ticker_id;
 
+    stock_blocks.reserve(id_to_ticker.size());
+
     for (size_t i = 1; i < stock_count; ++i)
     {
         uint16_t ticker =
@@ -103,11 +105,12 @@ void loader::load_data(const std::string& binary_path)
 
         if (ticker != current_ticker)
         {
-            stock_blocks[current_ticker] =
-            {
-                .data = &stock_data[block_start],
-                .count = i - block_start
-            };
+            stock_blocks.emplace_back(
+                StockBlock{
+                    .data = &stock_data[block_start],
+                    .count = i - block_start
+                }
+            );
 
             block_start = i;
 
@@ -116,11 +119,12 @@ void loader::load_data(const std::string& binary_path)
     }
 
     // last block
-    stock_blocks[current_ticker] =
-    {
-        .data = &stock_data[block_start],
-        .count = stock_count - block_start
-    };
+    stock_blocks.emplace_back(
+        StockBlock{
+            .data = &stock_data[block_start],
+            .count = stock_count - block_start
+        }
+    );
 }
 
 loader::~loader()

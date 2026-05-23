@@ -1,6 +1,6 @@
 /build/
 
-/data/*.csv
+/data/
 
 /results.txt
 *.log

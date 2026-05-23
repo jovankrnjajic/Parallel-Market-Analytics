@@ -9,40 +9,41 @@ DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 output_file = DATA_DIR / "stocks.bin"
 
-# import requests
-# from io import StringIO
+import requests
+from io import StringIO
+import pandas as pd
 
-# url = "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"
+url = "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"
 
-# headers = {
-#     "User-Agent": (
-#         "Mozilla/5.0 (X11; Linux x86_64) "
-#         "AppleWebKit/537.36 (KHTML, like Gecko) "
-#         "Chrome/124.0 Safari/537.36"
-#     )
-# }
+headers = {
+    "User-Agent": (
+        "Mozilla/5.0 (X11; Linux x86_64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/124.0 Safari/537.36"
+    )
+}
 
-# response = requests.get(url, headers=headers)
-# response.raise_for_status()
+response = requests.get(url, headers=headers)
+response.raise_for_status()
 
-# html = StringIO(response.text)
+html = StringIO(response.text)
 
-# tables = pd.read_html(html)
+tables = pd.read_html(html)
 
-# df1 = tables[0]
+df1 = tables[0]
 
-# tickers = df1["Symbol"].tolist()
+tickers = df1["Symbol"].tolist()
 
-# tickers = [ticker.replace(".", "-") for ticker in tickers]
+tickers = [ticker.replace(".", "-") for ticker in tickers]
 
-tickers = [   # short list for testing
-    "GOOGL",  # Google
-    "AAPL",   # Apple
-    "MSFT",   # Microsoft
-    "TSLA",   # Tesla
-    "AMZN",   # Amazon
-    "META"    # Meta
-]
+# tickers = [   # short list for testing
+#     "GOOGL",  # Google
+#     "AAPL",   # Apple
+#     "MSFT",   # Microsoft
+#     "TSLA",   # Tesla
+#     "AMZN",   # Amazon
+#     "META"    # Meta
+# ]
 print(f"Number of companies: {len(tickers)}")
 
 df = yf.download(
